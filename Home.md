@@ -1,1 +1,9 @@
-Welcome to the quentier wiki!
+**Welcome to the Quentier wiki!**
+
+### User documentation
+
+ * [Brief overview of Quentier features](https://github.com/d1vanov/quentier/wiki/Brief-overview-of-Quentier-features)
+
+### Developer documentation
+
+ * [Quentier internals overview](https://github.com/d1vanov/quentier/wiki/Quentier-internals-overview)
