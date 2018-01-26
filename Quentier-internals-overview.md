@@ -62,7 +62,5 @@ To put things into perspective, Quentier primarily consists of three large parts
 
 These three parts interact with each other, primarily asynchronously, via signals and slots. Local storage and synchronization operate within their own threads of execution, the UI is processed primarily in the main (GUI) thread so the operations inside it need to be fast.
 
-That wraps up the brief technical overview. I intend to write more detailed posts about each of the mentioned parts so stay tuned.
-
 ***
 This article is also available as a [blog post](https://d1vanov.github.io/quentier/blog/quentier-technical-overview/).
