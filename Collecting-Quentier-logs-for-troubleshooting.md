@@ -8,7 +8,9 @@ Quentier's logging system is actually a part of [libquentier](https://github.com
 4. **Debug** - the log level for non-heavy messages useful primarily for troubleshooting i.e. for tracing the execution path of the app which leads to some bug.
 5. **Trace** - one more log level serving the troubleshooting purposes, the difference from "Debug" is that within "Trace" level more detailed logging is performed - for example, if whole note content needs to be printed into the log, "Trace" would most likely be the appropriate log level.
 
-By default "Debug" and "Trace" log level messages are not persisted i.e. they are simply skipped when the app is running. In order to collect the log for troubleshooting you need to:
+By default "Debug" and "Trace" log level messages are not persisted i.e. they are simply skipped when the app is running. That allows the app work sufficiently faster than otherwise. If some issue has already happened while "Debug" or "Trace" logs were not enabled, higher level logs were persisted nevertheless so with luck they'd be enough to figure out the root cause of the problem. However, if they won't be enough, it'd be most useful to reproduce the issue (i.e. trigger it to happen again by doing the same thing as before) while having "Debug" or "Trace" logs enabled.
+
+In order to collect the log for troubleshooting you need to:
 
 1. Enable "Debug" or "Trace" log level manually before reproducing the bug
 2. Reproduce the bug
