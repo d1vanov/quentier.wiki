@@ -44,7 +44,7 @@ Quentier also depends on the following libraries:
  * [libquentier](http://github.com/d1vanov/libquentier)
  * [QEverCloud](https://github.com/d1vanov/QEverCloud)
  * [Boost program options](http://www.boost.org/doc/libs/release/libs/program_options) (>= 1.38)
- * For Qt4 buidls only: [qt4-mimetypes](https://github.com/d1vanov/qt4-mimetypes)
+ * For Qt4 builds only: [qt4-mimetypes](https://github.com/d1vanov/qt4-mimetypes)
  * Optional although recommended dependency on Linux and Windows (with MSVC only at the time): [Google breakpad](https://chromium.googlesource.com/breakpad/breakpad)
 
 Although it is theoretically possible to use different Qt versions to build Quentier and its dependencies, it is highly not recommended as it can cause all sort of building and/or runtime issues.
