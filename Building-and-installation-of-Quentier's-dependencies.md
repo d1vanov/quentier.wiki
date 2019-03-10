@@ -427,9 +427,9 @@ And once again huge thanks goes to GitHub user [kiyolee](https://github.com/kiyo
 git clone https://github.com/kiyolee/libxml2-win-build.git
 cd libxml2-win-build
 cd build-VS2015
-msbuild libxml2.sln /p:Configuration="Release" /p:Platform="x86"
+msbuild libxml2.sln /p:Configuration="Release" /p:Platform="Win32"
 ```
-Slight difference from libiconv and zlib: the 32 bit platform is "x86" instead of "Win32". As with libiconv and zlib, the resulting binaries would be in "Release" folder for 32 bit build and in "x64\Release" folder for 64 bit build. The recommended approach is to put the built `.lib` and `.dll` files into relevant folders, as with libiconv (see above). The environment variables making it simple for CMake to locate the libraries are as follows:
+As with libiconv and zlib, the resulting binaries would be in "Release" folder for 32 bit build and in "x64\Release" folder for 64 bit build. The recommended approach is to put the built `.lib` and `.dll` files into relevant folders, as with libiconv (see above). The environment variables making it simple for CMake to locate the libraries are as follows:
 ```
 set INCLUDE=%cd%\..\include;%INCLUDE%
 set LIB=%cd%\installdir\lib;%LIB%
@@ -642,7 +642,7 @@ The resulting binaries and development headers would be within `installdir` dire
 ##### Building libxml2
 
 ```
-git clone git://git.gnome.org/libxml2
+git clone https://gitlab.gnome.org/GNOME/libxml2.git
 cd libxml2
 git checkout v2.9.7
 cd win32
