@@ -687,7 +687,7 @@ del installdir\lib\libxml2.a
 ```
 git clone https://github.com/hunspell/hunspell.git
 cd hunspell
-git checkout v1.7.0
+git checkout v1.6.2
 ```
 
 A small patch is required to get libhunspell building with MinGW. Apply it along with building and installing the library:
