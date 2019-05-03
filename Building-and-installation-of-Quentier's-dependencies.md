@@ -88,14 +88,14 @@ For Qt 5 the equivalent would be the following:
 sudo apt-get install qtbase5-dev qttools5-dev libqt5webkit5-dev
 ```
 
-Notice one important detail which is specific to Debian, Ubuntu and all distributions derived from them in one way or another: the official repositories don't contain `QtWebEngine` which is one of two potential backends of note editor within libquentier. So in these distributions you can only build libquentier with `QtWebKit` note editor backend *unless* you use Qt built manually or installed from some unofficial repository. Such unofficial Qt repositories exist, they contain `QtWebEngine` and you can perfectly use it to build libquentier and Quentier. In fact, Quentier [uses](https://github.com/d1vanov/quentier/blob/master/.travis.yml) one unofficial Qt version on Travis CI for packaging into [AppImage](https://appimage.org). [Stephan Binner](https://launchpad.net/~beineri) does a great job of setting up launchpad repositories with various Qt versions for different versions of Ubuntu. Feel free to use them. However, bear in mind that if you use unofficial Qt, you'd need to build [QtKeychain](https://github.com/frankosterfeld/qtkeychain) with that Qt version instead of installing it from the official repository. It's not hard to do and will be explained below.
+Notice one important detail which is specific to Debian, Ubuntu and all distributions derived from them (with the exception of KDE Neon and possibly some others): the official distro's repositories would probably not contain `QtWebEngine` which is one of two potential backends of note editor within libquentier. So in these distributions you can only build libquentier with `QtWebKit` note editor backend *unless* you use Qt built manually or installed from somewhere else than the distro's official repository. Such unofficial Qt repositories exist, they contain `QtWebEngine` and you can perfectly use it to build libquentier and Quentier. In fact, Quentier [uses](https://github.com/d1vanov/quentier/blob/master/.travis.yml) one unofficial Qt version on Travis CI for packaging into [AppImage](https://appimage.org). [Stephan Binner](https://launchpad.net/~beineri) does a great job of setting up launchpad repositories with various Qt versions for different versions of Ubuntu. Feel free to use them. However, bear in mind that if you use unofficial Qt, you'd need to build [QtKeychain](https://github.com/frankosterfeld/qtkeychain) with that Qt version instead of installing it from the official repository. It's not hard to do and will be explained below.
 
-If you use the official Qt4 version, that's how you install QtKeychain on Ubuntu:
+If you use the distro's native Qt4 version, that's how you install QtKeychain on Ubuntu:
 ```
 sudo apt-get install qtkeychain-dev
 ```
 
-If you use the official Qt5 version, you install Qt5Keychain as follows on Ubuntu:
+If you use the distro's native Qt5 version, you can install Qt5Keychain as follows on Ubuntu:
 ```
 sudo apt-get install qt5keychain-dev
 ```
@@ -115,10 +115,11 @@ Now let's install non-Qt dependencies:
 ```
 sudo apt-get install libxml2-dev libboost-dev libboost-program-options-dev libssl-dev libhunspell-dev
 ```
-
-And that's about all the dependencies you can install via the package manager, at least on Debian/Ubuntu and derivatives. The rest of dependencies in this example would be built from source.
-
-Let's start from tidy-html5:
+In more recent versions of Debian/Ubuntu (since Debian 9.0 Stretch and since Ubuntu 18.04 Bionic) you can also install tidy-html5 from the official repository:
+```
+sudo apt-get install libtidy-dev
+```
+If you use less recent distros, their shipped libtidy version is too old for libquentier, so you need to build the newer version by hand:
 ```
 git clone https://github.com/htacg/tidy-html5.git
 cd tidy-html5
@@ -129,8 +130,9 @@ cmake .. -DCMAKE_INSTALL_PREFIX=/usr/local
 make
 sudo make install
 ```
+All other dependencies are not shipped in official Debian/Ubuntu distros so these need be built manually.
 
-Now let's build Google breakpad which is optional dependency on Linux and Windows. You can skip it and build Quentier without Google breakpad but then you won't get minidump and backtrace if Quentier crashes and hence it would be much harder if not impossible to understand the reason of the crash.
+Let's build Google breakpad which is optional dependency on Linux and Windows. You can skip it and build Quentier without Google breakpad but then you won't get minidump and backtrace if Quentier crashes and hence it would be much harder if not impossible to understand the reason of the crash and fix it.
 ```
 git clone https://chromium.googlesource.com/breakpad/breakpad
 cd breakpad
@@ -209,9 +211,9 @@ That's it! Now you are ready to actually build libquentier and/or Quentier. Plea
 
 ### Windows
 
-Building libquentier and Quentier on Windows is by far the most complex procedure among all the three supported platforms. Building all the prerequisites by hand is hard, especially given that the build procedures are very different between MSVC and MinGW toolchains. The good news is that there are [prebuilt binaries](https://github.com/d1vanov/quentier-dependencies-windows/releases) for two MSVC versions - Visual Studio 2015 32 bit and Visual Studio 2017 64 bit - and for 32 bit MinGW. The actual MinGW version used to build these binaries is 5.3.0, the names of the archives at the releases page just correspond to the Qt mkspecs for which these dependencies are intended. In that repository one can find [appveyor.yml](https://github.com/d1vanov/quentier-dependencies-windows/blob/master/appveyor.yml) configuration file describing the build steps for three build configurations - two MSVC ones and one MinGW one.
+Building libquentier and Quentier on Windows is by far the most complex procedure among all the three supported platforms. Building all the prerequisites by hand is hard, especially given that the build procedures are very different between MSVC and MinGW toolchains. The good news is that there are [prebuilt binaries](https://github.com/d1vanov/quentier-dependencies-windows/releases) for two MSVC versions - Visual Studio 2015 32 bit and Visual Studio 2017 64 bit - and for 32 bit MinGW 5.3.0. In that repository one can find [appveyor.yml](https://github.com/d1vanov/quentier-dependencies-windows/blob/master/appveyor.yml) configuration file describing the build steps for three build configurations - two MSVC ones and one MinGW one.
 
-If you choose to use the prebuilt binaries, the procedure is rather simple: download the binaries for the chosen build configuration and extract them all into the same folder. That folder would then contain `include`, `lib`, `bin` and a bunch of other folders. For building libquentier and Quentier you'd need to tell CMake the location of these folders i.e. set `CMAKE_PREFIX_PATH` to the location of this folder. You might also wish to set `PATH` environment variable to the location of `bin` folder, `INCLUDE` environment variable to the location of `include` folder and `LIB` environment variable to the location of `lib` folder.
+If you choose to use the prebuilt binaries, the procedure is rather simple: download the binaries for the chosen build configuration and extract them all into the same folder. That folder would then contain `include`, `lib`, `bin` and a bunch of other folders. For building libquentier and Quentier you'd need to tell CMake the location of these folders i.e. set `CMAKE_PREFIX_PATH` to the location of this folder. You would also need to set `PATH` environment variable to the location of `bin` folder, `INCLUDE` environment variable to the location of `include` folder and `LIB` environment variable to the location of `lib` folder.
 
 If you choose to build Quentier dependencies yourself on Windows, good luck! Recall that you can find the exact building steps in [this appveyor.yml](https://github.com/d1vanov/quentier-dependencies-windows/blob/master/appveyor.yml) build configuration.
 
@@ -232,7 +234,9 @@ And if you intend to build things with MinGW, you'd need
  * [msys64](http://www.msys2.org) in addition to msys coming with MinGW
  * [cygwin](https://cygwin.com/install.html); it doesn't matter much whether 64 or 32 bits version is used, this tutorial would assume the use of 32 bit version with Cygwin installed to `C:\cygwin`; the 64 bit Cygwin would by default be installed to `C:\cygwin64`.
 
-Ensure the location of git, CMake, curl and 7z executables are in your `PATH` environment variables i.e. you can execute git, CMake, curl and 7z commands from the terminal. The installers of git, CMake and 7zip should set `PATH` automatically but just in case they don't, you can always do this by hand. In any event you'd need to add the location of `curl` executable to your `PATH` environment variable or alternatively to put `curl.exe` into `C:\Windows\System32` folder.
+One more thing: if you would like the installation step of Quentier to produce the installer, you'd need another thirdparty package: [NSIS](https://nsis.sourceforge.io/Main_Page).
+
+Ensure the location of git, CMake, curl and 7z executables (and NSIS' makensis if you installed it) are in your `PATH` environment variable i.e. you can execute git, CMake, curl and 7z commands from the terminal. The installers of git, CMake and 7zip should set `PATH` automatically but just in case they don't, you can always do this by hand. In any event you'd need to add the location of `curl` executable to your `PATH` environment variable or alternatively to put `curl.exe` into `C:\Windows\System32` folder.
 
 The `PATH` environement variable can be set from the terminal as follows (assuming that you've unpacked `curl.exe` to your Downloads folder):
 ```
@@ -316,9 +320,9 @@ Important note about OpenSSL version to use: there are currently two major diffe
 ```
 git clone https://github.com/openssl/openssl.git
 cd openssl
-git checkout OpenSSL_1_0_2n
+git checkout OpenSSL_1_0_2r
 ```
-`OpenSSL_1_0_2n` is the name of the tag which is the latest in OpenSSL 1.0 series at the time of this writing. Look at [the official OpenSSL repository's releases](https://github.com/openssl/openssl/releases) to find out whether there is more recent 1.0 version available. If it's available, use the latest version as it might include vital security fixes. 
+`OpenSSL_1_0_2r` is the name of the tag which is the latest in OpenSSL 1.0 series at the time of this writing. Look at [the official OpenSSL repository's releases](https://github.com/openssl/openssl/releases) to find out whether there is more recent 1.0 version available. If it's available, use the latest version as it might include vital security fixes. 
 
 Now let's get to the actual building procedure. It is somewhat different for 32 bit and 64 bit builds so the steps for the two variants would be displayed separately. First, the version for 32 bit build:
 ```
@@ -481,12 +485,7 @@ git checkout v0.8.0
 ```
 By default QtKeychain on Windows 7 and higher uses [Credential Store](https://www.digitalcitizen.life/credential-manager-where-windows-stores-passwords-other-login-details). However, I encountered some problems getting it to work with libquentier and hence decided to use another option: keeping the data within [QSettings](https://doc.qt.io/qt-5/qsettings.html) but encrypted using WinAPI function [CryptProtectData](http://msdn.microsoft.com/en-us/library/windows/desktop/aa380261%28v=vs.85%29.aspx) with the user's logon credentials. In addition, in this mode the built Quentier app might even work on Windows older than 7 i.e. XP.
 
-One fix is required to get this alternative option to build: at line 121 of `CMakeLists.txt` file you need to replace `!USE_CREDENTIAL_STORE` with `NOT USE_CREDENTIAL_STORE`. See [this pull request](https://github.com/frankosterfeld/qtkeychain/pull/106) for more details on this. The replacement can be done by hand using any text editor of your choice. If you happen to have [msys64](http://www.msys2.org) installed, you can use [sed editor](https://en.wikipedia.org/wiki/Sed) to do the job from the command line:
-```
-C:\msys64\usr\bin\bash -lc "cd /c/dev/qtkeychain && sed -i -e 's/\!USE_CREDENTIAL_STORE/NOT USE_CREDENTIAL_STORE/g' CMakeLists.txt"
-```
-Replace the path to qtkeychain folder with your actual one in the above command.
-After this preparation work further build steps can be executed:
+Here are the steps required to build QtKeychain:
 ```
 md build
 cd build
@@ -599,9 +598,9 @@ Important note about OpenSSL version to use: there are currently two major diffe
 ```
 git clone https://github.com/openssl/openssl.git
 cd openssl
-git checkout OpenSSL_1_0_2n
+git checkout OpenSSL_1_0_2r
 ```
-`OpenSSL_1_0_2n` is the name of the tag which is the latest in OpenSSL 1.0 series at the time of this writing. Look at the official OpenSSL repository's [releases](https://github.com/openssl/openssl/releases) to find out whether there is more recent 1.0 version available. If it's available, use the latest version as it might include vital security fixes.
+`OpenSSL_1_0_2r` is the name of the tag which is the latest in OpenSSL 1.0 series at the time of this writing. Look at the official OpenSSL repository's [releases](https://github.com/openssl/openssl/releases) to find out whether there is more recent 1.0 version available. If it's available, use the latest version as it might include vital security fixes.
 
 Here's how you can build OpenSSL with MinGW in a single command:
 ```
@@ -688,7 +687,7 @@ del installdir\lib\libxml2.a
 ```
 git clone https://github.com/hunspell/hunspell.git
 cd hunspell
-git checkout v1.6.2
+git checkout v1.7.0
 ```
 
 A small patch is required to get libhunspell building with MinGW. Apply it along with building and installing the library:
@@ -696,7 +695,7 @@ A small patch is required to get libhunspell building with MinGW. Apply it along
 C:\msys64\usr\bin\bash -lc "cd /c/dev/hunspell && autoreconf -i && sed -i -e s/\ \|\ S_IRWXG\ \|\ S_IRWXO//g src/tools/hzip.cxx && CC=C:/MinGW/bin/gcc CXX=C:/MinGW/bin/g++ ./configure --prefix=$(pwd)/installdir --host=i386-unknown-mingw32 && make && make check && make install"
 ```
 Replace `/c/dev/hunspell` in the above command with your actual path to `hunspell` directory. The resulting binaries as well as development headers would be within `installdir` folder within `hunspell` folder.
-You can read more about why the patch is required [here](https://github.com/hunspell/hunspell/issues/463).
+You can read more about why the patch is required [here](https://github.com/hunspell/hunspell/issues/463) and [here](http://mingw.5.n7.nabble.com/S-IRWXG-S-IRWXO-undefined-when-building-gcc-4-9-2-with-mingwrt-3-20-td34227.html). 
 
 ##### Building tidy-html5
 
@@ -730,14 +729,9 @@ set PATH=%PATH%;C:\Program Files\Git\usr\bin
 ```
 git clone https://github.com/frankosterfeld/qtkeychain.git
 cd qtkeychain
-git checkout v0.8.0
+git checkout v0.9.1
 ```
-As with MSVC build, need to apply [a small patch](https://github.com/frankosterfeld/qtkeychain/pull/106) to fix building without Windows Credential Store - for MinGW build it is required to not use the Credential Store as MinGW doens't implement the necessary WinAPI equivalents for dealing with the Credential Store:
-```
-C:\msys64\usr\bin\bash -lc "cd /c/dev/qtkeychain && sed -i -e 's/\!USE_CREDENTIAL_STORE/NOT USE_CREDENTIAL_STORE/g' CMakeLists.txt"
-```
-Replace the path to qtkeychain folder with your actual one in the above command.
-One other patch is required for building with MinGW:
+One patch is required for building with MinGW:
 ```
 C:\msys64\usr\bin\bash -lc "cd /c/dev/qtkeychain && sed -i s/SecureZeroMemory/ZeroMemory/g keychain_win.cpp"
 ```
@@ -765,7 +759,7 @@ Now returning git back to `PATH`:
 set PATH=%PATH%;C:\Program Files\Git\usr\bin
 ```
 
-That was currently the last dependency for MinGW as Google breakpad is currently not integrated into MinGW version of Quentier.
+That was currently the last dependency for MinGW as Google breakpad is not integrated into MinGW version of Quentier at the moment.
 
 ***
 This article is also available as a [blog post](https://d1vanov.github.io/quentier/blog/quentier-installation-of-dependencies).
