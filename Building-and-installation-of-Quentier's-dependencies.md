@@ -85,7 +85,7 @@ sudo apt-get install libqt4-dev libqt4-dev-bin libqt4-network libqt4-xml libqt4-
 
 For Qt 5 the equivalent would be the following:
 ```
-sudo apt-get install qtbase5-dev qttools5-dev qttools5-dev-tools libqt5webkit5-dev
+sudo apt-get install qtbase5-dev qttools5-dev qttools5-dev-tools libqt5webkit5-dev libqt5sql5-sqlite
 ```
 
 Notice one important detail which is specific to Debian, Ubuntu and all distributions derived from them (with the exception of KDE Neon and possibly some others): the official distro's repositories would probably not contain `QtWebEngine` which is one of two potential backends of note editor within libquentier. So in these distributions you can only build libquentier with `QtWebKit` note editor backend *unless* you use Qt built manually or installed from somewhere else than the distro's official repository. Such unofficial Qt repositories exist, they contain `QtWebEngine` and you can perfectly use it to build libquentier and Quentier. In fact, Quentier [uses](https://github.com/d1vanov/quentier/blob/master/.travis.yml) one unofficial Qt version on Travis CI for packaging into [AppImage](https://appimage.org). [Stephan Binner](https://launchpad.net/~beineri) does a great job of setting up launchpad repositories with various Qt versions for different versions of Ubuntu. Feel free to use them. However, bear in mind that if you use unofficial Qt, you'd need to build [QtKeychain](https://github.com/frankosterfeld/qtkeychain) with that Qt version instead of installing it from the official repository. It's not hard to do and will be explained below.
