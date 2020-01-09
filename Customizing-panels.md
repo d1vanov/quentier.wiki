@@ -36,3 +36,7 @@ Quentier's main window with gradient set up this way would look like this:
 You don't have to use gray scales, you can pick any colors you wish.
 
 Panel colors are stored persistently and thus the next time the app starts up it picks the colors you have chosen the last time. Panel colors are stored separately for different accounts which makes it possible for you to set up panel colors differently for different accounts and hence be able to easily differentiate them visually.
+
+***
+
+This article is also available as a [blog post](https://d1vanov.github.io/quentier/blog/quentier-ui-changes-and-panel-style-configuration/).
