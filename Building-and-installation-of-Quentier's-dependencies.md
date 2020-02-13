@@ -34,33 +34,27 @@ Quentier has a fair share of dependencies and their installation is a complex en
 
 First let's just enumerate the dependencies:
 
-Quentier itself depends on just a few Qt modules:
-
- * For Qt4: QtCore, QtGui
- * For Qt5: Qt5Core, Qt5Gui, Qt5Widgets, Qt5LinguistTools
+Quentier itself depends on just a few Qt modules: Qt5Core, Qt5Gui, Qt5Widgets, Qt5LinguistTools
 
 Quentier also depends on the following libraries:
 
  * [libquentier](http://github.com/d1vanov/libquentier)
  * [QEverCloud](https://github.com/d1vanov/QEverCloud)
- * [Boost program options](http://www.boost.org/doc/libs/release/libs/program_options) (>= 1.38)
- * For Qt4 builds only: [qt4-mimetypes](https://github.com/d1vanov/qt4-mimetypes)
+ * [Boost program options](http://www.boost.org/doc/libs/release/libs/program_options) (>= 1.56)
  * Optional although recommended dependency on Linux and Windows (with MSVC only at the time): [Google breakpad](https://chromium.googlesource.com/breakpad/breakpad)
 
 Although it is theoretically possible to use different Qt versions to build Quentier and its dependencies, it is highly not recommended as it can cause all sort of building and/or runtime issues.
 
 Libquentier's dependencies are as follows:
 
- * For Qt4: QtCore, QtGui, QtNetwork, QtXml, QtSql, QtTest + QtDBus on Linux platform only + optionally (although required for using libquentier along with Quentier app) QtWebKit
- * For Qt5: Qt5Core, Qt5Gui, Qt5Widgets, Qt5Network, Qt5PrintSupport, Qt5Xml, Qt5Sql, Qt5Test, Qt5LinguistTools + Qt5DBus on Linux platform only + optionally (although required for using libquentier along with Quentier app) either Qt5WebKit and Qt5WebKitWidgets or Qt5WebEngine (and Qt5WebEngineCore for Qt >= 5.6), Qt5WebEngineWidgets, Qt5WebSockets and Qt5WebChannel
+ * Qt5Core, Qt5Gui, Qt5Widgets, Qt5Network, Qt5PrintSupport, Qt5Xml, Qt5Sql, Qt5Test, Qt5LinguistTools + Qt5DBus on Linux platform only + optionally (although required for using libquentier along with Quentier app) either Qt5WebKit and Qt5WebKitWidgets or Qt5WebEngine (and Qt5WebEngineCore for Qt >= 5.6), Qt5WebEngineWidgets, Qt5WebSockets and Qt5WebChannel
  * [libxml2](http://www.xmlsoft.org) - for validation of Evernote's ENML note formatting against the DTD
  * [OpenSSL](https://www.openssl.org) - for encryption and decryption of note fragments as well as for Qt's usage of secure networking. Note that ssl/crypto libraries built into OS X / macOS by Apple don't contain the required encryption/decryption API and are therefore not suitable for building libquentier - you would encounter build errors if you try to use those built-in libraries. OpenSSL from [Homebrew](https://brew.sh) or [Macports](https://www.macports.org) would be suitable
  * [Boost](http://www.boost.org) - some header-only libraries are used, mostly [multi index container](http://www.boost.org/doc/libs/1_66_0/libs/multi_index/doc/index.html) and [bimap](http://www.boost.org/doc/libs/1_66_0/libs/bimap/doc/html/index.html)
  * [libhunspell](https://hunspell.github.io) - for spell checking within the note editor
  * [QtKeychain](https://github.com/frankosterfeld/qtkeychain) - for reliable storage of various Evernote service's tokens which shouldn't be stored in clear text
  * [QEverCloud](https://github.com/d1vanov/QEverCloud) - for low level communication with Evernote service
- * libtidy5 from [tidy-html5](https://github.com/htacg/tidy-html5) - for assistance in the conversion between HTML and ENML representations of notes. Note that the old libtidy 0.99 still shipped with many Linux distros won't be suitable!
- * For Qt4 builds only: [qt4-mimetypes](https://github.com/d1vanov/qt4-mimetypes) - backport of Qt5's mime types handling to Qt4
+ * libtidy5 from [tidy-html5](https://github.com/htacg/tidy-html5) - for assistance in the conversion between HTML and ENML representations of notes. Note that the old libtidy 0.99 still shipped with some Linux distros won't be suitable!
  * Optionally: [Doxygen](https://www.stack.nl/~dimitri/doxygen) (for automatic generation of documentation)
 
 In addition to this, libxml2 might depend on [libiconv](https://www.gnu.org/software/libiconv) and [zlib](https://zlib.net).
@@ -78,22 +72,12 @@ First need to make sure the basic development tools are installed:
 sudo apt-get install build-essential cmake git doxygen
 ```
 
-Then let's install Qt. Since libquentier and Quentier support building with both Qt4 and Qt5, you can install either version you like more. Here's the command to install Qt4 libraries:
-```
-sudo apt-get install libqt4-dev libqt4-dev-bin libqt4-network libqt4-xml libqt4-xmlpatterns libqt4-sql libqt4-sql-sqlite libqt4-test libqt4-dbus libqt4-webkit
-```
-
-For Qt 5 the equivalent would be the following:
+Then let's install Qt:
 ```
 sudo apt-get install qtbase5-dev qttools5-dev qttools5-dev-tools libqt5webkit5-dev libqt5sql5-sqlite
 ```
 
 Notice one important detail which is specific to Debian, Ubuntu and all distributions derived from them (with the exception of KDE Neon and possibly some others): the official distro's repositories would probably not contain `QtWebEngine` which is one of two potential backends of note editor within libquentier. So in these distributions you can only build libquentier with `QtWebKit` note editor backend *unless* you use Qt built manually or installed from somewhere else than the distro's official repository. Such unofficial Qt repositories exist, they contain `QtWebEngine` and you can perfectly use it to build libquentier and Quentier. In fact, Quentier [uses](https://github.com/d1vanov/quentier/blob/master/.travis.yml) one unofficial Qt version on Travis CI for packaging into [AppImage](https://appimage.org). [Stephan Binner](https://launchpad.net/~beineri) does a great job of setting up launchpad repositories with various Qt versions for different versions of Ubuntu. Feel free to use them. However, bear in mind that if you use unofficial Qt, you'd need to build [QtKeychain](https://github.com/frankosterfeld/qtkeychain) with that Qt version instead of installing it from the official repository. It's not hard to do and will be explained below.
-
-If you use the distro's native Qt4 version, that's how you install QtKeychain on Ubuntu:
-```
-sudo apt-get install qtkeychain-dev
-```
 
 If you use the distro's native Qt5 version, you can install Qt5Keychain as follows on Ubuntu:
 ```
@@ -143,17 +127,6 @@ make
 sudo make install
 ```
 
-If you intend to build libquentier and Quentier with Qt4, you'd need [qt4-mimetypes](https://github.com/d1vanov/qt4-mimetypes). Here's how one can build and install it:
-```
-git clone https://github.com/d1vanov/qt4-mimetypes.git
-cd qt4-mimetypes
-mkdir build
-cd build
-cmake .. -DCMAKE_INSTALL_PREFIX=/usr/local
-make
-sudo make install
-```
-
 Finally, the last required dependency is [QEverCloud](https://github.com/d1vanov/QEverCloud):
 ```
 git clone https://github.com/d1vanov/QEverCloud.git
@@ -166,11 +139,7 @@ At this point the build of QEverCloud has several possibilities to continue:
 
  * If you build it with Qt5 from the official Debian/Ubuntu repositores, you need to pass one additional option to CMake telling it to link with `QtWebKit` rather than `QtWebEngine`:
    ```
-   cmake .. -DUSE_QT5=1 -DUSE_QT5_WEBKIT=1 -DCMAKE_INSTALL_PREFIX=/usr/local
-   ```
- * If you build it with unofficial Qt5 having `QtWebEngine`, you still need to pass in the option telling CMake to search for Qt5 in favour of Qt4:
-   ```
-   cmake .. -DUSE_QT5=1 -DCMAKE_INSTALL_PREFIX=/usr/local
+   cmake .. -DUSE_QT5_WEBKIT=1 -DCMAKE_INSTALL_PREFIX=/usr/local
    ```
  * Otherwise you can just give the "default" CMake command:
    ```
