@@ -7,7 +7,6 @@
  * [Windows](#windows)
    * [Building dependencies with Visual Studio](#building-dependencies-with-visual-studio)
      * [Preparing the environment](#preparing-the-environment)
-     * [Building boost program options library](#building-boost-program-options-library)
      * [Building OpenSSL](#building-openssl)
      * [Building libiconv](#building-libiconv)
      * [Building zlib](#building-zlib)
@@ -17,7 +16,6 @@
      * [Building qtkeychain](#building-qtkeychain)
      * [Building Google breakpad](#building-google-breakpad)
    * [Building dependencies with MinGW](#building-dependencies-with-mingw)
-     * [Building boost program options library](#building-boost-program-options-library-1)
      * [Building OpenSSL](#building-openssl-1)
      * [Building libiconv](#building-libiconv-1)
      * [Building zlib](#building-zlib-1)
@@ -40,7 +38,7 @@ Quentier also depends on the following libraries:
 
  * [libquentier](http://github.com/d1vanov/libquentier)
  * [QEverCloud](https://github.com/d1vanov/QEverCloud)
- * [Boost program options](http://www.boost.org/doc/libs/release/libs/program_options) (>= 1.56)
+ * [Boost](http://www.boost.org/) >= 1.56, only header only parts, nothing needs to be built
  * Optional although recommended dependency on Linux and Windows (with MSVC only at the time): [Google breakpad](https://chromium.googlesource.com/breakpad/breakpad)
 
 Although it is theoretically possible to use different Qt versions to build Quentier and its dependencies, it is highly not recommended as it can cause all sort of building and/or runtime issues.
@@ -97,7 +95,7 @@ sudo make install
 
 Now let's install non-Qt dependencies:
 ```
-sudo apt-get install libxml2-dev libboost-dev libboost-program-options-dev libssl-dev libhunspell-dev
+sudo apt-get install libxml2-dev libboost-dev libssl-dev libhunspell-dev
 ```
 In more recent versions of Debian/Ubuntu (since Debian 9.0 Stretch and since Ubuntu 18.04 Bionic) you can also install tidy-html5 from the official repository:
 ```
@@ -254,32 +252,6 @@ C:\Program Files (x86)\Microsoft Visual Studio\2017\Community\VC\Auxiliary\Build
 ```
 
 Now you are ready to start downloading and building the dependencies!
-
-##### Building boost program options library
-
-Let's get started from [Boost](http://www.boost.org) C++ libraries. For libquentier and Quentier only the header-only parts + program options library are required. You can just download prebuilt boost binaries corresponding to your Visual Studio version from [here](https://boost.teeks99.com) but if for some reason you want to build the program options library yourself, proceed as follows:
-```
-curl -fsSL https://dl.bintray.com/boostorg/release/1.65.0/source/boost_1_65_0.7z -o boost_1_65_0.7z
-7z x boost_1_65_0.7z
-bootstrap.bat
-.\b2 --build-dir=%cd%\build --with-program_options --toolset=msvc-14.0 link=shared address-model=32 runtime-link=shared variant=release,debug --build-type=complete stage
-```
-The `toolset` option specifies which version of Visual Studio would be used; `msvc-14.0` corresponds to Visual Studio 2015. Other options include:
-
- * `msvc-14.1` for Visual Studio 2017
- * `msvc-12.0` for Visual Studio 2013
- * `msvc-11.0` for Visual Studio 2012
- * `msvc-10.0` for Visual Studio 2010
-
-I omit the rest of the list as older Visual Studio versions most likely won't be able to build libquentier and Quentier so you shouldn't use them anyway.
-
-Notice the `address-model` parameter; it should be either of two values: `32` for 32 bit build or `64` for 64 bit build.
-
-You can find more information about boost's build system [here](http://www.boost.org/build/doc/html/index.html).
-
-After the build finishes, you'd have built program options library within `lib` directory. For each version of the library (debug and release) there would be two files: `.lib` and `.dll` ones. When building Quentier, you might need to specify `BOOST_LIBRARYDIR` parameter pointing to the `lib` directory for CMake to find the library.
-
-Another important note: boost 1.65.0 is used in this example for a reason: at the time of this writing more recent version of Boost exists: 1.66.0. Unfortunately, in this version the naming of boost library files has changed but CMake was not ready for that change. As a result, at the time of this writing the latest released CMake (3.10.1) [can't find](https://gitlab.kitware.com/cmake/cmake/issues/17575) boost libraries for version 1.66.0.
 
 ##### Building OpenSSL
 
@@ -545,19 +517,6 @@ Ensure MinGW's compilers and tools are in your `PATH` environment variable, by d
 ```
 set PATH=C:\MinGW\bin;%PATH%
 ```
-
-##### Building boost program options library
-
-Let's get started from [Boost](http://www.boost.org) C++ libraries. For libquentier and Quentier only the header-only parts + program options library is required. It doesn't seem like prebuilt MinGW versions of boost are available somewhere on the Internet so need to build them from source:
-```
-curl -fsSL https://dl.bintray.com/boostorg/release/1.65.0/source/boost_1_65_0.7z -o boost_1_65_0.7z
-7z x boost_1_65_0.7z
-bootstrap.bat gcc
-.\b2 --build-dir=%cd%\build --with-program_options --toolset=gcc link=shared address-model=32 runtime-link=shared variant=release,debug --build-type=complete stage
-```
-You can find more information about boost's build system [here](http://www.boost.org/build/doc/html/index.html).
-
-After the build finishes, you'd have built program options library within `lib` directory. For each version of the library there would be two files: `.lib` and `.dll` ones. When building Quentier, you might need to specify `BOOST_LIBRARYDIR` parameter pointing to the `lib` directory for CMake to find the library.
 
 ##### Building OpenSSL
 
