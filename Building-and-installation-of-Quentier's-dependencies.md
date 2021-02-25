@@ -469,12 +469,18 @@ C:\msys64\usr\bin\bash -lc "cd /c/dev/breakpad/src/build && sed -i -e \"s/'WarnA
 Replace the path to breakpad dir with your actual one in the above command.
 Now can proceed building the breakpad. Will start from the client libraries and will do two builds, in release and debug configurations:
 ```
+set GYP_MSVS_VERSION=2017
 ..\gyp\gyp.bat src\client\windows\breakpad_client.gyp --no-circular-check -Dwin_release_RuntimeLibrary=2 -Dwin_debug_RuntimeLibrary=3
 cd src\client\windows
 msbuild breakpad_client.sln /p:Configuration="Release" /p:Platform="Win32"
 msbuild breakpad_client.sln /p:Configuration="Debug" /p:Platform="Win32"
 ```
-For 64 bit build set the "Platform" parameter to "x64". The built release binaries can be found within Release/lib folder and debug ones within Debug/lib one. Copy them to the installation dir while adding the `\_d` suffix for debug libraries:
+Note the environment variable `GYP_MSVS_VERSION`. Gyp can generate solutions (`.sln` files) for many versions of Visual Studio, 2017 is the latest supported one.
+In fact, before invoking `msbuild` one might also need to upgrade the generated solution if later version of Visual Studio than 2017 is used:
+```
+devenv /Upgrade breakpad_client.sln
+```
+For 64 bit build set the "Platform" parameter in `msbuild` invocation to "x64". The built release binaries can be found within Release/lib folder and debug ones within Debug/lib one. Copy them to the installation dir while adding the `\_d` suffix for debug libraries:
 ```
 copy Release\lib\common.lib ..\..\..\installdir\lib
 copy Release\lib\crash_generation_client.lib ..\..\..\installdir\lib
@@ -492,7 +498,11 @@ cd ..\..\..
 cd src\tools\windows
 msbuild tools_windows.sln /p:Configuration="Release" /p:Platform="Win32"
 ```
-After it's built copy it to the installation prefix's bin directory:
+Again, upgrading the solution might be needed after running `gyp` and before invoking `msbuild`:
+```
+devenv /Upgrade tools_windows.sln
+```
+After the exe is built copy it to the installation prefix's bin directory:
 ```
 copy Release\dump_syms.exe ..\..\..\installdir\bin
 ```
