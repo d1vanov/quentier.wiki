@@ -178,7 +178,7 @@ That's it! Now you are ready to actually build libquentier and/or Quentier. Plea
 
 ### Windows
 
-Building libquentier and Quentier on Windows is by far the most complex procedure among all the three supported platforms. Building all the prerequisites by hand is hard, especially given that the build procedures are very different between MSVC and MinGW toolchains. The good news is that there are [prebuilt binaries](https://github.com/d1vanov/quentier-dependencies-windows/releases) for two MSVC versions - Visual Studio 2015 32 bit and Visual Studio 2017 64 bit - and for 32 bit MinGW 5.3.0. In that repository one can find [appveyor.yml](https://github.com/d1vanov/quentier-dependencies-windows/blob/master/appveyor.yml) configuration file describing the build steps for three build configurations - two MSVC ones and one MinGW one.
+Building libquentier and Quentier on Windows is by far the most complex procedure among all the three supported platforms. Building all the prerequisites by hand is hard. The good news is that there are [prebuilt binaries](https://github.com/d1vanov/quentier-dependencies-windows/releases) for Visual Studio 2019, both x86 and x64 versions. In that repository one can find [appveyor.yml](https://github.com/d1vanov/quentier-dependencies-windows/blob/master/appveyor.yml) configuration file describing the build steps for two build configurations - for x86 and x64 architectures.
 
 If you choose to use the prebuilt binaries, the procedure is rather simple: download the binaries for the chosen build configuration and extract them all into the same folder. That folder would then contain `include`, `lib`, `bin` and a bunch of other folders. For building libquentier and Quentier you'd need to tell CMake the location of these folders i.e. set `CMAKE_PREFIX_PATH` to the location of this folder. You would also need to set `PATH` environment variable to the location of `bin` folder, `INCLUDE` environment variable to the location of `include` folder and `LIB` environment variable to the location of `lib` folder.
 
@@ -190,16 +190,8 @@ Before getting to the exact building steps, install the necessary software on yo
  * [Git](https://git-scm.com/download)
  * [curl](http://www.paehl.com/open_source/?download=curl_757_0_ssl.zip)
  * [7Zip](http://www.7-zip.org)
-
-Also, if you intend to build things with Visual Studio, you'd need the following additional tools:
-
  * [Active perl](https://www.activestate.com/activeperl/downloads)
  * [Python 2.7](https://www.python.org/downloads/release/python-2714)
-
-And if you intend to build things with MinGW, you'd need
-
- * [msys64](http://www.msys2.org) in addition to msys coming with MinGW
- * [cygwin](https://cygwin.com/install.html); it doesn't matter much whether 64 or 32 bits version is used, this tutorial would assume the use of 32 bit version with Cygwin installed to `C:\cygwin`; the 64 bit Cygwin would by default be installed to `C:\cygwin64`.
 
 One more thing: if you would like the installation step of Quentier to produce the installer, you'd need another thirdparty package: [NSIS](https://nsis.sourceforge.io/Main_Page).
 
@@ -215,13 +207,9 @@ This would modify the `PATH` environment variable only for the current terminal 
 If you installed Perl and Python, `perl` and `python` should be in `PATH` as well.
 
 One more thing: for Visual Studio 2015 you might need to separately install Microsoft build tools (msbuild) from [this link](https://www.microsoft.com/en-us/download/details.aspx?id=48159).
-You also need to ensure msbuild is in your `PATH`. For Visual Studio 2015 you can add it there as follows:
+You also need to ensure msbuild is in your `PATH`. For Visual Studio 2019 you can add it there as follows:
 ```
-set PATH=C:\Program Files (x86)\MSBuild\14.0\Bin;%PATH%
-```
-And for Visual Studio 2017 as follows:
-```
-set PATH=C:\Program Files (x86)\Microsoft Visual Studio\2017\Community\MSBuild\15.0\Bin;%PATH%
+set PATH="C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\MSBuild\Current\Bin";%PATH%
 ```
 
 Now just pick some directory where you can download stuff and step there from the terminal. For example:
@@ -237,19 +225,11 @@ cd quentier_deps
 
 While you can use Visual Studio IDE to build each Quentier's dependency, this turotial describes the command line approach instead as it is simpler in some ways.
 
-The very first thing you'd need to do for building with Visual Studio from the command prompt is to set up all the necessary environment variables. The exact instructions for this step vary depending on the used Visual Studio version. It is a very simple thing to google up but for the sake of example here are the instructions for Visual Studio 2015: open the command prompt (i.e. `cmd.exe`) and type there the following:
+The very first thing you'd need to do for building with Visual Studio from the command prompt is to set up all the necessary environment variables. The exact instructions for this step vary depending on the used Visual Studio version. It is a very simple thing to google up but for the sake of example here are the instructions for Visual Studio 2019 x64: open the command prompt (i.e. `cmd.exe`) and type there the following:
 ```
-C:\Program Files (x86)\Microsoft Visual Studio 14.0\VC\vcvarsall.bat
+call "C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\VC\Auxiliary\Build\vcvars64.bat"
 ```
-This would set several environment variables required to run Visual Studio's compiler, linker and other build tools. This command would set up the environment for `x86` i.e. 32 bit builds. If you want to build for 64 bit platform, you need to add one extra argument to the above command:
-```
-C:\Program Files (x86)\Microsoft Visual Studio 14.0\VC\vcvarsall.bat amd64
-```
-
-For the sake of another example and to illustrate why the exact instructions vary depending on the used Visual Studio version, here's the command which needs to be run when using Visual Studio 2017 for 64 bit builds:
-```
-C:\Program Files (x86)\Microsoft Visual Studio\2017\Community\VC\Auxiliary\Build\vcvars64.bat
-```
+This would set several environment variables required to run Visual Studio's compiler, linker and other build tools. 
 
 Now you are ready to start downloading and building the dependencies!
 
