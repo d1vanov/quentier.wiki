@@ -15,14 +15,6 @@
      * [Building tidy-html5](#building-tidy-html5)
      * [Building qtkeychain](#building-qtkeychain)
      * [Building Google breakpad](#building-google-breakpad)
-   * [Building dependencies with MinGW](#building-dependencies-with-mingw)
-     * [Building OpenSSL](#building-openssl-1)
-     * [Building libiconv](#building-libiconv-1)
-     * [Building zlib](#building-zlib-1)
-     * [Building libxml2](#building-libxml2-1)
-     * [Building libhunspell](#building-libhunspell-1)
-     * [Building tidy-html5](#building-tidy-html5-1)
-     * [Building qtkeychain](#building-qtkeychain-1)
 
 ### Introduction
 
