@@ -237,59 +237,28 @@ Now you are ready to start downloading and building the dependencies!
 
 [OpenSSL](https://www.openssl.org) library is used by libquentier for its encryption algorithms and by Qt for secure networking. OpenSSL's building procedure on Windows is quite complex and seems to heavily depend on the version of OpenSSL used for building. You might want to skip the building of OpenSSL and instead just download the prebuilt version, for example, from [here](https://slproweb.com/products/Win32OpenSSL.html). However, note the downloaded OpenSSL might depend on another version of Visual C++ runtime than the version you intend to use for libquentier and/or Quentier. It might be a non-issue if you are building libquentier and Quentier for the purposes of develoment/testing/tinkering. But it would be an issue if you're building Quentier for creating the installer and further distribution of it: the installer currently only attempts to download the version of Visual C++ runtime corresponding to the Visual Studio used to build Quentier but not other versions of the runtime.
 
-Important note about OpenSSL version to use: there are currently two major different versions out there: 1.0 and 1.1. Qt has only become able to work with OpenSSL 1.1 in [5.10 release](https://wiki.qt.io/New_Features_in_Qt_5.10), so it's better to use OpenSSL 1.0 version for now:
+Important note about OpenSSL version to use: OpenSSL 1.0.x is not supported any longer so it's not safe to use it. At the time of this writing the latest supported version of OpenSSL is 1.1.1j so this example would use this version. However, beware that Qt has become able to work with OpenSSL 1.1.x only [since Qt 5.10](https://wiki.qt.io/New_Features_in_Qt_5.10).
 ```
 git clone https://github.com/openssl/openssl.git
 cd openssl
-git checkout OpenSSL_1_0_2r
+git checkout OpenSSL_1_1_1j
 ```
-`OpenSSL_1_0_2r` is the name of the tag which is the latest in OpenSSL 1.0 series at the time of this writing. Look at [the official OpenSSL repository's releases](https://github.com/openssl/openssl/releases) to find out whether there is more recent 1.0 version available. If it's available, use the latest version as it might include vital security fixes. 
+`OpenSSL_1_1_1j` is the name of the tag which is the latest in OpenSSL 1.1 series at the time of this writing. Look at [the official OpenSSL repository's releases](https://github.com/openssl/openssl/releases) to find out whether there is more recent 1.1 version available. If it's available, use the latest version as it might include vital security fixes. 
 
 Now let's get to the actual building procedure. It is somewhat different for 32 bit and 64 bit builds so the steps for the two variants would be displayed separately. First, the version for 32 bit build:
 ```
 perl Configure VC-WIN32 no-asm --prefix=%cd%\installdir
-ms\do_ms
-nmake -f ms\ntdll.mak
-nmake -f ms\ntdll.mak test
-nmake -f ms\ntdll.mak install
+nmake
+nmake test
+nmake install
 ```
-That was the release build of OpenSSL. All the built stuff would be installed into the installdir folder within the folder with OpenSSL sources. If you intend to build libquentier and Quentier in "Debug" or "Release with debug info" configurations (which is likely if you intend to hack on libquentier and/or Quentier) you'd also need to build the debug OpenSSL version - for OpenSSL it is important whether the build is debug or release one due to some quite special handling of exported symbols in different versions. In short, trying to link the debug application with release version of OpenSSL might fail, hence it's better to have debug version as well as release one. Here's how the debug version can be built for 32 bit build:
-```
-perl Configure debug-VC-WIN32 no-asm --prefix=%cd%\installdir-dbg
-ms\do_ms
-nmake -f ms\ntdll
-nmake -f ms\ntdll.mak test
-nmake -f ms\ntdll.mak install
-```
-Quite similar to the release build, the only difference is the configuration: `debug-VC-WIN32` instead of just `VC-WIN32` + another installation dir to prevent intermixing the two versions together.
-Now it's better to put the debug libraries near the release ones only you'd need to adjust their names to make it easier for CMake to find both debug and release versions:
-```
-copy installdir-dbg\lib\libeay32.lib installdir\lib\libeay32d.lib
-copy installdir-dbg\lib\ssleay32.lib installdir\lib\ssleay32d.lib
-```
-
-The 64 bit build instructions are a little different:
+The 64 bit build instructions are similar but a little different:
 ```
 perl Configure VC-WIN64A no-asm --prefix=%cd%\installdir
-ms\do_win64a
-nmake -f ms\ntdll.mak
-cd out32dll
-..\ms\test
-cd ..
-nmake -f ms\ntdll.mak install
+nmake
+nmake test
+nmake install
 ```
-and for debug build:
-```
-perl Configure debug-VC-WIN64A no-asm --prefix=%cd%\installdir-dbg
-ms\do_win64a
-nmake -f ms\ntdll.mak
-cd out32dll
-..\ms\test
-cd ..
-nmake -f ms\ntdll.mak install
-```
-
-The same advice for holding debug libraries near the release ones holds for 64 bit as well.
 
 ##### Building libiconv
 
@@ -308,12 +277,14 @@ Now need to step into the directory containing the set up build files for the ve
  * build-VS2015
  * build-VS2017-MT
  * build-VS2017
+ * build-VS2019-MT
+ * build-VS2019
 
 The `-MT` switch means static linkage to multithreaded Visual C++ runtime. If you plan to distribute the built libquentier and Quentier, be aware that static linking with proprietary runtime library is generally not compatible with LGPL and GPL licenses so it's better to choose some non `-MT` option.
 
-As this example tutorial uses Visual Studio 2015, picking the corresponding folder:
+As this example tutorial uses Visual Studio 2019, picking the corresponding folder:
 ```
-cd build-VS2015
+cd build-VS2019
 msbuild libiconv.sln /p:Configuration="Release" /p:Platform="Win32"
 ```
 The "Platform" option specifies whether you build 32 bit or 64 bit version of the library; `Win32` means 32 bit version, `x64` means 64 bit one.
@@ -335,7 +306,7 @@ Building zlib 1.2.11 with Visual Studio is straightforward thanks again to the e
 ```
 git clone https://github.com/kiyolee/zlib-win-build.git
 cd zlib-win-build
-cd build-VS2015
+cd build-VS2019
 msbuild zlib.sln /p:Configuration="Release" /p:Platform="Win32"
 ```
 As with libiconv, the resulting binaries would be in "Release" folder for 32 bit build and in "x64\Release" folder for 64 bit build. The recommended approach is to put the built `.lib` and `.dll` files into relevant folders, as with libiconv (see above). The environment variables making it simple for CMake to locate the libraries are as follows:
@@ -351,7 +322,7 @@ And once again huge thanks goes to GitHub user [kiyolee](https://github.com/kiyo
 ```
 git clone https://github.com/kiyolee/libxml2-win-build.git
 cd libxml2-win-build
-cd build-VS2015
+cd build-VS2019
 msbuild libxml2.sln /p:Configuration="Release" /p:Platform="Win32"
 ```
 As with libiconv and zlib, the resulting binaries would be in "Release" folder for 32 bit build and in "x64\Release" folder for 64 bit build. The recommended approach is to put the built `.lib` and `.dll` files into relevant folders, as with libiconv (see above). The environment variables making it simple for CMake to locate the libraries are as follows:
@@ -366,7 +337,7 @@ set PATH=%cd%\installdir\bin;%PATH%
 ```
 git clone https://github.com/hunspell/hunspell.git
 cd hunspell
-git checkout v1.6.2
+git checkout v1.7.0
 msbuild %cd%\msvc\Hunspell.sln /p:Configuration="Release_dll" /p:Platform="Win32"
 ```
 The 64 bit "Platform" would be "x64", as expected. The location of built binaries is slightly different:
@@ -496,188 +467,6 @@ curl -fsSL http://hg.mozilla.org/build/tools/raw-file/755e58ebc9d4/breakpad/win3
 If you feel inclined, in [this thread](https://groups.google.com/forum/#!topic/google-breakpad-discuss/B4xza0jGdlY) some guy describes what to change in breakpad sources to make `minidump_stackwalk` utility buildable on Windows with Visual C++. You can follow this description to try and build `minidump_stackwalk` on Windows with Visual C++. 
 
 That was the last dependency so the guide for building Quentier and/or libquentier dependencies on Windows using Visual Studio is finished now!
-
-#### Building dependencies with MinGW
-
-Building the dependencies of Quentier and/or libquentier with MinGW on Windows is a suffiicently different experience from building with Visual C++. At some points it's simpler but at other points it's harder.
-
-This tutorial would assume you build stuff with the [official MinGW](http://mingw.org) version, not [mingw-w64](http://mingw-w64.org); the latter might work too but it was not tested i.e. currently MinGW build of libquentier and Quentier has only been tested in 32 bit mode.
-
-Ensure MinGW's compilers and tools are in your `PATH` environment variable, by doing this:
-```
-set PATH=C:\MinGW\bin;%PATH%
-```
-
-##### Building OpenSSL
-
-[OpenSSL](https://www.openssl.org) library is used by libquentier for its encryption algorithms and by Qt itself for secure networking. OpenSSL's building procedure on Windows is quite complex and seems to heavily depend on the version of OpenSSL used for building. You might want to skip the building of OpenSSL and instead just download the prebuilt version, for example, from [here](https://slproweb.com/products/Win32OpenSSL.html). The versions at the link were built with Visual C++ but thanks to the lack of [name mangling](https://en.wikipedia.org/wiki/Name_mangling) for code written in C programming language, the OpenSSL libraries built by MinGW and Visual C++ can be used interchangeably. However, note that it is the exception rather than the rule - in general libraries/executables built by different compilers cannot be used together. Also note that the downloaded OpenSSL would depend on some version of Visual C++ runtime. It might be a non-issue if you are building libquentier and Quentier for the purposes of develoment/testing/tinkering. But it would be an issue if you're building Quentier for creating the installer and distributing it: for MinGW builds the installer currently doesn't offer the option to download any version of Visual C++ runtime.
-
-Important note about OpenSSL version to use: there are currently two major different versions out there: 1.0 and 1.1. Qt has only become able to work with OpenSSL 1.1 in [5.10 release](https://wiki.qt.io/New_Features_in_Qt_5.10), so it's better to use OpenSSL 1.0 version for now:
-```
-git clone https://github.com/openssl/openssl.git
-cd openssl
-git checkout OpenSSL_1_0_2r
-```
-`OpenSSL_1_0_2r` is the name of the tag which is the latest in OpenSSL 1.0 series at the time of this writing. Look at the official OpenSSL repository's [releases](https://github.com/openssl/openssl/releases) to find out whether there is more recent 1.0 version available. If it's available, use the latest version as it might include vital security fixes.
-
-Here's how you can build OpenSSL with MinGW in a single command:
-```
-C:\MinGW\msys\1.0\bin\bash -lc "cd /c/dev/openssl && ./Configure shared mingw --prefix=/c/dev/openssl/installdir && make depend && make && make test && make install"
-```
-Replace `/c/dev/openssl` with the actual directory into which you cloned OpenSSL sources. The resulting binaries as well as development headers would be in `installdir` folder after this command.
-
-##### Building libiconv
-
-```
-md libiconv-win-build
-cd libiconv-win-build
-curl -fsSL https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.15.tar.gz -o libiconv-1.15.tar.gz
-7z x libiconv-1.15.tar.gz
-7z x libiconv-1.15.tar
-del libiconv-1.15.tar
-del libiconv-1.15.tar.gz
-cd libiconv-1.15
-C:\cygwin\bin\bash -lc "cd /cygdrive/c/dev/libiconv-win-build/libiconv-1.15 && export PATH=/usr/local/mingw32/bin:$PATH && ./configure --host=i686-w64-mingw32 --prefix=$(pwd)/installdir CC=i686-w64-mingw32-gcc CPPFLAGS='-I/usr/local/mingw32/include -Wall' LDFLAGS='-L/usr/local/mingw32/lib' && make && make check && make install"
-```
-Replace `/cygdrive/c/dev/libiconv-win-build` in the above command with the actual Cygwin path to the created `libiconv-win-build` directory.
-
-##### Building zlib
-
-```
-md zlib-win-build
-cd zlib-win-build
-curl -fsSL https://zlib.net/zlib-1.2.11.tar.gz -o zlib-1.2.11.tar.gz
-7z x zlib-1.2.11.tar.gz
-7z x zlib-1.2.11.tar
-del zlib-1.2.11.tar
-del zlib-1.2.11.tar.gz
-cd zlib-1.2.11
-C:\MinGW\bin\mingw32-make.exe install -f win32\Makefile.gcc INCLUDE_PATH=%cd%\installdir\include BINARY_PATH=%cd%\installdir\bin LIBRARY_PATH=%cd%\installdir\lib SHARED_MODE=1
-```
-The resulting binaries and development headers would be within `installdir` directory inside `zlib-1.2.11` directory.
-
-##### Building libxml2
-
-```
-git clone https://gitlab.gnome.org/GNOME/libxml2.git
-cd libxml2
-git checkout v2.9.7
-cd win32
-```
-
-Now need to do one trick: change the extension of the import library from `.lib` to `.dll.a` as the latter one is more appropriate for MinGW built library:
-```
-C:\msys64\usr\bin\bash -lc "cd /c/dev/libxml2/win32 && sed -i -e s/\$\(XML_BASENAME\)\.lib/\$\(XML_BASENAME\).dll.a/g Makefile.mingw"
-```
-Replace `/c/dev/libxml2` in the above command with your actual `libxml2` folder.
-
-One other trick is required to ensure the development headers of libiconv and the library are seen during the build of libxml2 and nothing gets in between:
-```
-set INCLUDEBAK=%INCLUDE%
-set INCLUDE=-Ic:/dev/libiconv-win-build/libiconv-1.15/installdir/include
-set LIBBAK=%LIB%
-set LIB=-Lc:/dev/libiconv-win-build/libiconv-1.15/installdir/lib
-```
-Replace `c:/dev/libiconv-win-build` in the above commands with your actual path to `libiconv-win-build`.
-Now can continue with building libxml2:
-```
-cscript configure.js compiler=mingw prefix=%cd%\installdir debug=no http=no ftp=no
-C:\MinGW\bin\mingw32-make.exe install -f Makefile.mingw
-```
-After the build is done, you can return back the contents of `INCLUDE` and `LIB` environment variables:
-```
-set INCLUDE=%INCLUDEBAK%
-set LIB=%LIBBAK%
-```
-One other detail: the build just done has created
-
- * shared library - libxml2.dll
- * import library - libxml2.dll.a
- * static library - libxml2.a
-
-CMake seems to prefer static library over the shared one if both are available. If you intend to build libquentier and Quentier for the purposes of development/testing/tinkering, it doesn't matter much which version would be used. However, for distribution purposes it's better to stick with the shared library. The simple way to enforce its use is to delete the just built static library:
-```
-del installdir\lib\libxml2.a
-```
-
-##### Building libhunspell
-
-```
-git clone https://github.com/hunspell/hunspell.git
-cd hunspell
-git checkout v1.6.2
-```
-
-A small patch is required to get libhunspell building with MinGW. Apply it along with building and installing the library:
-```
-C:\msys64\usr\bin\bash -lc "cd /c/dev/hunspell && autoreconf -i && sed -i -e s/\ \|\ S_IRWXG\ \|\ S_IRWXO//g src/tools/hzip.cxx && CC=C:/MinGW/bin/gcc CXX=C:/MinGW/bin/g++ ./configure --prefix=$(pwd)/installdir --host=i386-unknown-mingw32 && make && make check && make install"
-```
-Replace `/c/dev/hunspell` in the above command with your actual path to `hunspell` directory. The resulting binaries as well as development headers would be within `installdir` folder within `hunspell` folder.
-You can read more about why the patch is required [here](https://github.com/hunspell/hunspell/issues/463) and [here](http://mingw.5.n7.nabble.com/S-IRWXG-S-IRWXO-undefined-when-building-gcc-4-9-2-with-mingwrt-3-20-td34227.html). 
-
-##### Building tidy-html5
-
-Building tidy-html5 with MinGW is very similar to building it with MSVC thanks to the project's use of CMake build system:
-```
-git clone https://github.com/htacg/tidy-html5.git
-cd tidy-html5
-git checkout 5.6.0
-md build-tidy
-cd build-tidy
-```
-Need to deal with one odd thing before continuing: CMake sometimes stops and complains during the generation of MinGW makefiles about the presence of `sh.exe` within `PATH` environment variable; the `sh.exe` CMake doesn't like is typically the one from the Git installation. To work around this problem, can temporarily remove git folder from `PATH`:
-```
-set PATH=%PATH:C:\Program Files\Git\usr\bin;=%
-```
-Now can proceed:
-```
-cmake .. -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIB=ON -DCMAKE_INSTALL_PREFIX="%cd%\installdir"
-cmake --build . --target all
-cmake --build . --target install
-```
-The resulting binaries as well as development headers would be located in build-tidy/installdir folder.
-
-Don't forget to return git back to `PATH`:
-```
-set PATH=%PATH%;C:\Program Files\Git\usr\bin
-```
-
-##### Building qtkeychain
-
-```
-git clone https://github.com/frankosterfeld/qtkeychain.git
-cd qtkeychain
-git checkout v0.9.1
-```
-One patch is required for building with MinGW:
-```
-C:\msys64\usr\bin\bash -lc "cd /c/dev/qtkeychain && sed -i s/SecureZeroMemory/ZeroMemory/g keychain_win.cpp"
-```
-Note that this patch might have consequences for qtkeychain's security: some C++ compilers might optimize away the call to `ZeroMemory` but not the call to `SecureZeroMemory`. You might want to apply a more proper patch emulating `SecureZeroMemory` missing in MinGW, see [this](http://www.programmingforums.org/post94456.html) to get started.
-
-As with tidy-html5, need to work around CMake's problem with `sh.exe` within `PATH`:
-```
-set PATH=%PATH:C:\Program Files\Git\usr\bin;=%
-```
-
-Now can proceed to building qtkeychain for MinGW:
-```
-md build
-cd build
-cmake .. -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release -DUSE_CREDENTIAL_STORE=OFF -DCMAKE_INSTALL_PREFIX="%cd%\installdir"
-```
-If CMake complains about not finding Qt, add `-DCMAKE_PREFIX_PATH="<path to Qt installation>" to the above command.
-```
-cmake --build . --target all
-cmake --build . --target install
-```
-
-Now returning git back to `PATH`:
-```
-set PATH=%PATH%;C:\Program Files\Git\usr\bin
-```
-
-That was currently the last dependency for MinGW as Google breakpad is not integrated into MinGW version of Quentier at the moment.
 
 ***
 This article is also available as a [blog post](https://d1vanov.github.io/quentier/blog/quentier-installation-of-dependencies).
